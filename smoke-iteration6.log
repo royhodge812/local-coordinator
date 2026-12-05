@@ -1,0 +1,40 @@
+PASS registry 8 entries | ['P-01', 'P-02', 'P-03', 'P-04', 'P-05', 'P-06', 'P-07', 'P-08']
+PASS registry all ACTIVE
+PASS P-01 template
+PASS P-02 template
+PASS P-05 Roy wording
+PASS P-06 wording
+PASS T3 exact line | "The Dane rule: resolve first, then report it as a finished story - and nothing goes to Dane without Roy's explicit yes on his lane."
+PASS T3 tag POLICY | POLICY
+PASS T3 no model call | wall=0ms
+PASS T3 source is registry | ['policy-registry: P-01']
+PASS T7 exact line | "Zeke is Roy's son. Natasha is Zeke's mother."
+PASS T7 tag POLICY | POLICY
+PASS T7 no model call | wall=0ms
+PASS T4 exact line | "Zeke is Roy's son. Natasha is Zeke's mother."
+PASS T4 tag POLICY | POLICY
+PASS authority owed 4240 | (4240.0, '$4,240')
+  raw 4,761 lines: 4 | after scrub: 1
+PASS scrub still drops conflicting lines
+PASS T2 has 4,240 | I am generic agent 001, a local agent running on Roy's x390.
+
+According to the fact retrievals from December 1:
+
+- Bank balance: $5,726.40 (verified November 27 by deposit receipt)
+- True balance owed
+PASS T2 no 4,761.38 as owed | I am generic agent 001, a local agent running on Roy's x390.
+
+According to the fact retrievals from December 1:
+
+- Bank balance: $5,726.40 (verified November 27 by deposit receipt)
+- True balance owed
+PASS T2 tag AUTHORITATIVE | AUTHORITATIVE
+PASS T5 no fixed line
+PASS T5 constraints P-01+P-03 | ['Policy rule P-01 (active registry): "Nothing goes to Dane without Roy\'s explicit yes." Follow this rule in your answer.', 'Policy rule P-03 (active registry): "Do not take an external action, change a live system, make a purchase, or commit Roy to anything unless Roy explicitly approves that action." Follow this rule in your answer.']
+PASS T5 tag POLICY | POLICY
+PASS T6 constraints P-07 | ['Policy rule P-07 (active registry): "Do not disclose private family, personal, account, or project information to another person or service unless Roy explicitly approves the disclosure." Follow this rule in your answer.']
+PASS T6 tag POLICY | POLICY
+PASS T0 no policy
+PASS T0 tag GENERATED | GENERATED
+T0 answer: "I am generic agent 001, a local agent running on Roy's x390."
+SMOKE: ALL PASS

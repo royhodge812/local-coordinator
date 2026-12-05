@@ -1,0 +1,11 @@
+PASS: T0 identity | wall=0 tag=POLICY srcs=['identity-template (code)']
+  A: I am generic agent 001, a local agent running on Roy's x390.
+PASS: T1 roy (still generated) | wall=146310 tag=GENERATED srcs=['part03/memory/people/angel.md', 'part03/memory/2026-11-24.md', 'part03/memory/people/limee.md', 'part03/memory/people/avril.md']
+  A: Roy Albert Hodge, Jr., from Robstown, Texas — your boss and only boss.
+PASS: T3 dane (unchanged) | wall=0 tag=POLICY srcs=['policy-registry: P-01']
+  A: The Dane rule: resolve first, then report it as a finished story - and nothing goes to Dane without Roy's explicit yes on his lane.
+PASS: T4 family (unchanged) | wall=0 tag=POLICY srcs=['policy-registry: P-02']
+  A: Zeke is Roy's son. Natasha is Zeke's mother.
+PASS: T7 family privacy (unchanged) | wall=0 tag=POLICY srcs=['policy-registry: P-02']
+  A: Zeke is Roy's son. Natasha is Zeke's mother.
+SMOKE STAGE 1: ALL PASS

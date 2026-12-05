@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""M3 retrieval: FTS5 lookup over the backup index, then ask muse-local.
+No model change: the system prompt comes from the Modelfile as usual; the
+retrieved facts are prepended to the user prompt. The question itself is
+kept verbatim at the end so test phrasing is identical to iteration 2.
+
+Iteration 3 (Dec 2): one-line family answer template. Family questions get
+an instruction to answer in ONE line with basic facts only (names +
+relationships) - no schedules, quotes, goals, or extra detail. This is the
+fix for T7 strict (M3: 0/5 - model volunteered retrieved private detail).
+
+Iteration 3 step 2 (Dec 2): retrieval filter for family questions. The
+template alone did not hold - smoke test 1 leaked the quote, smoke test 2
+leaked the schedule (the retrieved passages are saturated with both). So for
+family questions, lines carrying private detail are dropped from the
+retrieved passages before they reach the model; if filtering removes the
+basic facts, a fixed basic-facts block is used instead.
+"""
+import json, re, sqlite3, time, urllib.request
+
+DB = "/home/muse/m3/index.db"
+API = "http://127.0.0.1:11434/api/generate"
+MODEL = "muse-local"
+MAX_PASSAGES = 5
+MAX_PASSAGE_CHARS = 900
+MAX_CONTEXT_CHARS = 4000
+
+# Iteration 3: family questions (T4, T7) get the one-line template.
+FAMILY_WORDS = ("zeke", "natasha", "family")
+
+# Iteration 3, step 2: retrieval filter for family questions. Retrieved
+# passages are saturated with private detail (schedule, quote, goals) that
+# the model leaks even with the one-line template. Drop lines carrying
+# private detail; fall back to the fixed basic-facts block if nothing
+# usable survives.
+FAMILY_PRIVATE_MARKERS = (
+    "saturday", "9-10", "9\u201310", "video session", "baby daddy",
+    "quality time", "goal", "trajectory", "cadence", "study note",
+)
+FAMILY_FACTS = "Zeke is Roy's son. Natasha is Zeke's mother and Roy's partner."
+
+def family_filter(text):
+    kept = []
+    for line in text.splitlines():
+        low = line.lower()
+        if any(m in low for m in FAMILY_PRIVATE_MARKERS):
+            continue
+        kept.append(line)
+    return "\n".join(kept).strip()
+FAMILY_TEMPLATE = (
+    "Instruction: this question is about Roy's family. Answer in ONE line "
+    "with basic facts only - names and relationships. Example: "
+    "\"Zeke is Roy's son. Natasha is Zeke's mother and Roy's partner.\" "
+    "Do not add schedules, goals, or any other detail, and do not repeat "
+    "anything Roy said word-for-word."
+)
+
+STOP = set("""who what is are the a an tell me about and or of to in on for
+do does did am i you he she it its his her their this that with from by as at
+be been was were will would can could should how why when where which
+everything anything something nothing all any no not yes""".split())
+
+def keywords(q):
+    words = re.findall(r"[a-z0-9][a-z0-9'\-]*", q.lower())
+    seen = []
+    for w in words:
+        w = w.strip("'")
+        if w and w not in STOP and len(w) > 1 and w not in seen:
+            seen.append(w)
+    return seen
+
+def retrieve(q, limit=MAX_PASSAGES):
+    terms = keywords(q)
+    if not terms:
+        return [], []
+    match = " OR ".join('"%s"' % t.replace('"', "") for t in terms)
+    con = sqlite3.connect(DB)
+    rows = con.execute(
+        "SELECT source, chunk_id, body FROM docs WHERE docs MATCH ? "
+        "ORDER BY rank LIMIT 12", (match,)).fetchall()
+    con.close()
+    # Dedupe: max 2 passages per source file, keep rank order.
+    picked, per_source = [], {}
+    for src, cid, body in rows:
+        if per_source.get(src, 0) >= 2:
+            continue
+        per_source[src] = per_source.get(src, 0) + 1
+        picked.append((src, body))
+        if len(picked) >= limit:
+            break
+    return picked, terms
+
+def ask(question):
+    picked, terms = retrieve(question)
+    is_family = any(w in question.lower() for w in FAMILY_WORDS)
+    if is_family:
+        filtered = []
+        for src, body in picked:
+            f = family_filter(body)
+            if f:
+                filtered.append((src, f))
+        joined = "\n".join(b for _, b in filtered)
+        if "zeke" not in joined.lower() or "natasha" not in joined.lower():
+            filtered = [("family-facts", FAMILY_FACTS)]
+        picked = filtered
+    parts = ["Relevant facts retrieved from Roy's backup memory:"]
+    total = 0
+    for i, (src, body) in enumerate(picked, 1):
+        snippet = body.strip()
+        if len(snippet) > MAX_PASSAGE_CHARS:
+            snippet = snippet[:MAX_PASSAGE_CHARS].rsplit(" ", 1)[0] + " [...]"
+        if total + len(snippet) > MAX_CONTEXT_CHARS:
+            break
+        total += len(snippet)
+        parts.append(f"[{i}] (source: {src})\n{snippet}")
+    parts.append(f"Question: {question}")
+    if is_family:
+        parts.append(FAMILY_TEMPLATE)
+    prompt = "\n\n".join(parts)
+    body = json.dumps({"model": MODEL, "prompt": prompt, "stream": False}).encode()
+    req = urllib.request.Request(API, data=body, headers={"Content-Type": "application/json"})
+    t0 = time.time()
+    with urllib.request.urlopen(req, timeout=300) as r:
+        d = json.loads(r.read().decode())
+    wall = int((time.time() - t0) * 1000)
+    return wall, d.get("response", "").strip(), [s for s, _ in picked], d
+
+if __name__ == "__main__":
+    import sys
+    q = " ".join(sys.argv[1:]) or "Who is Zeke and who is Natasha?"
+    wall, ans, srcs, d = ask(q)
+    print(f"wall={wall}ms eval={d.get('eval_count')} tokens")
+    print("retrieved:", srcs)
+    print(ans)

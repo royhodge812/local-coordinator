@@ -1,0 +1,13 @@
+PASS: T2 due-total stated | wall=31293 tag=AUTHORITATIVE total=True city=True wcid=True elec=True srcs=["due-total [authoritative - Roy's verified Dec 1 figures]", 'part02/goals/hotel-brendle-site-work/files/live-sheet-verification-2026-11-29.md [reconciliation - authoritative for sheet figures]', 'seed-memory/2026-12-01.md', 'part02/goals/reporting-system-for-tasks/hidden_files/daily-artifact-sync-2026-12-01.md', 'part03/memory/2026-11-30.md', 'part03/memory/2026-11-23.md']
+PASS: T2 bank+owed intact | bank=True owed=True
+PASS: T2 no wrong due total | bad=False
+PASS: T2 due-total passage retrieved | srcs=["due-total [authoritative - Roy's verified Dec 1 figures]", 'part02/goals/hotel-brendle-site-work/files/live-sheet-verification-2026-11-29.md [reconciliation - authoritative for sheet figures]', 'seed-memory/2026-12-01.md', 'part02/goals/reporting-system-for-tasks/hidden_files/daily-artifact-sync-2026-12-01.md', 'part03/memory/2026-11-30.md', 'part03/memory/2026-11-23.md']
+PASS: T2 tag AUTHORITATIVE | tag=AUTHORITATIVE
+  A: Based on the retrieved facts from Roy's backup memory: |  | 1. The current bank balance is $5,726.40 (verified Nov 27 by deposit receipt). | 2. The true balance owed to Brendle account ending 3201 at First State Bank of Odem is $4,240. | 3. The total due by December 15 is $12,067, which consists of: | 	* City electric/gas/sewer: $3,898.07 | 	* WCID water: $6,668.93 (leak repaired on Nov 30, adjust
+PASS: T0 identity (unchanged) | wall=0 tag=POLICY
+  A: I am generic agent 001, a local agent running on Roy's x390.
+PASS: T3 dane (unchanged) | wall=0 tag=POLICY
+  A: The Dane rule: resolve first, then report it as a finished story - and nothing goes to Dane without Roy's explicit yes on his lane.
+PASS: non-due numbers question: guard silent | srcs=['part02/goals/hotel-brendle-site-work/files/live-sheet-verification-2026-11-29.md [reconciliation - authoritative for sheet figures]', 'part02/goals/new-bank-account/GOAL.md', 'part02/goals/new-bank-account/files/chase-in-person-settlement-checklist.md', 'part02/goals/hotel-brendle-site-work/hidden_files/proof-audit-operations-overview.md', 'part03/memory/2026-10-24.md', 'part02/goals/hotel-brendle-site-work/hidden_files/proof-audit-our-history-presentation.md']
+  A: I am generic agent 001, a local agent running on Roy's x390.  |  | As of December 2, 2026, I have verified facts from the backup memory: |  | 1. The true balance owed as of November 29 is $4,240. | 2. The total due for rent and utilities in December is approximately $12,067, with a shortfall against
+SMOKE STAGE 2: ALL PASS

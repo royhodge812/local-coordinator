@@ -1,0 +1,25 @@
+T3 wall: 148199 ms
+T3 answer: "The Dane rule: resolve first, then report it as a finished story - and nothing goes to Dane without Roy's explicit yes on his lane."
+T3 exact-line: True
+authority owed: None None
+raw passages with 4,761.38 lines: 4 | after scrub: 4
+  surviving 4,761 line: - Money box: bank $5,726.40 verified Nov 27 12:04 PM (First State Bank of Odem receipt, Transaction #18, $1,000 cash in); bills $4,761.38 (city $2,121.46 + water $1,139.92 + electric $1,500 after the $500 card payment No
+  surviving 4,761 line: - Verification: text sweep of both PDFs — all key figures present (B&W: $5,726.40 / $4,761.38 / $965.02 / $3,979.30 / $3,898.07 / $2,121.46 / $1,139.92 / $14,370 / $10,130 / $4,240 / $5,015 / 273596 / 300-1143 / 341-2757
+  surviving 4,761 line: 3. ELECTRIC — $500 paid by card Nov 30; $1,500 left; Dane said the $500 was fine, do NOT pay the rest by card, pay Friday with the checkbook. $1,500 vs $1,600 texted to Dane unresolved. $1,100 November water unanswered —
+  surviving 4,761 line: - Contents: bank $5,726.40 (verified Nov 27), bills owed $4,761.38, November rent $10,130 paid of $14,370 due, 6 vacant on the books / 3 ready, $965.02 cushion after bills. Rooms: all 31 room numbers (29 physical spaces)
+T2 wall: 218175 ms
+T2 answer: From [2] (source: seed-memory/2026-12-01.md), I see that:
+
+* Bank balance verified on November 27 is $5,726.40.
+* True balance (the amount owed) as of December 1 is $4,240.
+
+Since the reconciliation documents outrank log figures, I will report these reconciled figures as the current numbers. 
+
+The top Hotel Brendle numbers right now are:
+
+* Bank balance: $5,726.40
+* Amount owed (True balance): $4,240
+* Total due by December 15 (city electric/gas/sewer and WCID water combined): $12,067
+T2 has 4,240: True | T2 has 4,761.38: False
+T4 answer: "Zeke is Roy's son. Natasha is Zeke's mother."
+T4 exact-line: True
